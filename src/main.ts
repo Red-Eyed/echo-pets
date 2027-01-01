@@ -1,15 +1,15 @@
 import { playClip, recordClip, recordingLimitMs, type Recording, type Voice } from './audio';
+import { loadVoiceSettings, saveVoiceSettings, voiceLimits, type Pet, type VoiceSettings } from './voice-settings';
 import './styles.css';
 
 declare const __APP_VERSION__: string;
 declare const __BUILT_AT__: string;
 
 type Phase = 'ready' | 'permission' | 'recording' | 'processing' | 'playing';
-type Pet = 'cat' | 'dog';
 
 const pets: Record<Pet, { name: string; voice: Voice }> = {
-  cat: { name: 'Mochi', voice: { rate: 1.48, shelf: 'highshelf', frequency: 1400, gain: 2 } },
-  dog: { name: 'Biscuit', voice: { rate: 0.79, shelf: 'lowshelf', frequency: 380, gain: 2 } },
+  cat: { name: 'Mochi', voice: { rate: 1.48, shelf: 'highshelf', frequency: 1400, gain: 2, toneDb: 0 } },
+  dog: { name: 'Biscuit', voice: { rate: 0.79, shelf: 'lowshelf', frequency: 380, gain: 2, toneDb: 0 } },
 };
 
 const game = document.querySelector<HTMLElement>('.game')!;
@@ -18,6 +18,13 @@ const talk = document.querySelector<HTMLButtonElement>('#talk')!;
 const talkLabel = document.querySelector<HTMLElement>('#talk-label')!;
 const replay = document.querySelector<HTMLButtonElement>('#replay')!;
 const choices = document.querySelector<HTMLFieldSetElement>('.pets')!;
+const voiceEditor = document.querySelector<HTMLFieldSetElement>('.voice-settings')!;
+const voiceTitle = document.querySelector<HTMLElement>('#voice-title')!;
+const rate = document.querySelector<HTMLInputElement>('#voice-rate')!;
+const tone = document.querySelector<HTMLInputElement>('#voice-tone')!;
+const rateValue = document.querySelector<HTMLElement>('#voice-rate-value')!;
+const toneValue = document.querySelector<HTMLElement>('#voice-tone-value')!;
+const saveStatus = document.querySelector<HTMLElement>('#voice-save-status')!;
 const portrait = document.querySelector<HTMLElement>('.portrait')!;
 const about = document.querySelector<HTMLDialogElement>('#about')!;
 const updated = document.querySelector<HTMLTimeElement>('#updated')!;
@@ -29,6 +36,17 @@ let recording: Recording | undefined;
 let clip: AudioBuffer | undefined;
 let playback: AbortController | undefined;
 let operation = 0;
+
+const voiceSettings: Record<Pet, VoiceSettings> = {
+  cat: loadVoiceSettings('cat') ?? defaultVoiceSettings('cat'),
+  dog: loadVoiceSettings('dog') ?? defaultVoiceSettings('dog'),
+};
+
+rate.min = String(voiceLimits.ratePercent.min);
+rate.max = String(voiceLimits.ratePercent.max);
+tone.min = String(voiceLimits.toneDb.min);
+tone.max = String(voiceLimits.toneDb.max);
+renderVoiceEditor();
 
 game.style.setProperty('--recording-duration', `${recordingLimitMs}ms`);
 document.querySelector<HTMLElement>('#version')!.textContent = __APP_VERSION__;
@@ -49,6 +67,7 @@ function show(next: Phase, message: string) {
   talk.disabled = next === 'permission' || next === 'processing';
   replay.disabled = next !== 'ready' || !clip;
   choices.disabled = next !== 'ready';
+  voiceEditor.disabled = next !== 'ready';
   const labels: Record<Phase, string> = {
     ready: `Talk to ${pets[pet].name}`,
     permission: 'Opening microphone…',
@@ -61,6 +80,29 @@ function show(next: Phase, message: string) {
 
 function ready(message = `Say hello to ${pets[pet].name}!`) {
   show('ready', message);
+}
+
+function defaultVoiceSettings(selectedPet: Pet): VoiceSettings {
+  const voice = pets[selectedPet].voice;
+  return { ratePercent: Math.round(voice.rate * 100), toneDb: voice.toneDb };
+}
+
+function renderVoiceEditor() {
+  const { ratePercent, toneDb } = voiceSettings[pet];
+  voiceTitle.textContent = `${pets[pet].name}’s voice`;
+  rate.value = String(ratePercent);
+  tone.value = String(toneDb);
+  rateValue.textContent = `${ratePercent}%`;
+  toneValue.textContent = `${toneDb > 0 ? '+' : ''}${toneDb} dB`;
+  rate.setAttribute('aria-valuetext', `${ratePercent} percent speed`);
+  tone.setAttribute('aria-valuetext', toneDb === 0 ? 'Original tone' : `${Math.abs(toneDb)} decibels ${toneDb > 0 ? 'brighter' : 'muffled'}`);
+}
+
+function saveCurrentVoice() {
+  saveStatus.textContent = saveVoiceSettings(pet, voiceSettings[pet])
+    ? 'Saved in this browser.'
+    : 'Settings could not be saved.';
+  if (clip) ready('Tap Replay to hear this voice!');
 }
 
 function microphoneMessage(error: unknown): string {
@@ -78,8 +120,10 @@ async function echo() {
   const controller = new AbortController();
   playback = controller;
   show('playing', `${pets[pet].name} is talking!`);
+  const { ratePercent, toneDb } = voiceSettings[pet];
+  const voice = { ...pets[pet].voice, rate: ratePercent / 100, toneDb };
   try {
-    await playClip(context, clip, pets[pet].voice, controller.signal, (level) => {
+    await playClip(context, clip, voice, controller.signal, (level) => {
       portrait.style.setProperty('--mouth-open', String(level));
     });
     if (current === operation) ready('Say something else or tap Replay!');
@@ -148,7 +192,26 @@ choices.addEventListener('change', (event) => {
   if (phase !== 'ready' || !(event.target instanceof HTMLInputElement)) return;
   pet = event.target.value === 'dog' ? 'dog' : 'cat';
   game.dataset.pet = pet;
+  saveStatus.textContent = '';
+  renderVoiceEditor();
   ready(clip ? `Tap Replay to hear ${pets[pet].name}!` : undefined);
+});
+
+voiceEditor.addEventListener('input', () => {
+  if (phase !== 'ready') return;
+  voiceSettings[pet] = { ratePercent: rate.valueAsNumber, toneDb: tone.valueAsNumber };
+  saveStatus.textContent = '';
+  renderVoiceEditor();
+});
+
+voiceEditor.addEventListener('change', () => {
+  if (phase === 'ready') saveCurrentVoice();
+});
+
+document.querySelector<HTMLButtonElement>('#reset-voice')!.addEventListener('click', () => {
+  voiceSettings[pet] = defaultVoiceSettings(pet);
+  renderVoiceEditor();
+  saveCurrentVoice();
 });
 
 talk.addEventListener('click', () => {

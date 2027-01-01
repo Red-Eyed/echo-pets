@@ -283,6 +283,68 @@ a { color: inherit; }
 .replay:not(:disabled):hover { background: #ede7d9; }
 .replay:disabled { color: #67675c; background: #f0ebe1; }
 .replay span { font-size: 1.34em; line-height: 1; }
+.voice-panel {
+  max-width: 492px;
+  margin: 17px auto 0;
+  border: 1px solid #e2d8c9;
+  border-radius: 17px;
+  background: #fffdf7;
+  text-align: left;
+}
+.voice-panel summary {
+  min-height: 44px;
+  padding: 11px 15px;
+  border-radius: 17px;
+  cursor: pointer;
+  font-weight: 800;
+}
+.voice-panel summary::marker { color: var(--green); }
+.voice-settings {
+  min-width: 0;
+  margin: 0;
+  padding: 0 15px 11px;
+  border: 0;
+}
+.voice-settings legend {
+  padding: 0;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 750;
+}
+.voice-label, .voice-range, .voice-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.voice-label { font-weight: 800; }
+.voice-label span { color: var(--green); font-variant-numeric: tabular-nums; }
+.voice-settings input {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.voice-settings input:focus-visible {
+  outline-offset: 0;
+  border-radius: 7px;
+}
+.voice-range, #voice-save-status { font-size: .8rem; color: var(--muted); }
+.voice-range { margin-bottom: 12px; }
+.voice-range span:last-child { text-align: right; }
+.voice-actions button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #e2d8c9;
+  border-radius: 13px;
+  color: inherit;
+  background: var(--paper);
+  font-weight: 750;
+}
+.voice-actions button:disabled { color: var(--muted); }
+#voice-save-status { text-align: right; }
 .privacy { margin: 14px 0 0; color: var(--muted); font-size: .84rem; }
 
 dialog {

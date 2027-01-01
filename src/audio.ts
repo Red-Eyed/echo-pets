@@ -5,6 +5,7 @@ export type Voice = {
   shelf: BiquadFilterType;
   frequency: number;
   gain: number;
+  toneDb: number;
 };
 
 export type Recording = {
@@ -61,11 +62,16 @@ export async function playClip(
   filter.frequency.value = voice.frequency;
   filter.gain.value = voice.gain;
 
+  const tone = context.createBiquadFilter();
+  tone.type = 'highshelf';
+  tone.frequency.value = 1300;
+  tone.gain.value = voice.toneDb;
+
   const volume = context.createGain();
-  volume.gain.value = 0.8;
+  volume.gain.value = 0.8 / 10 ** (Math.max(0, voice.toneDb) / 20);
   const analyser = context.createAnalyser();
   analyser.fftSize = 512;
-  source.connect(filter).connect(volume).connect(analyser).connect(context.destination);
+  source.connect(filter).connect(tone).connect(volume).connect(analyser).connect(context.destination);
 
   let frame = 0;
   const samples = new Float32Array(analyser.fftSize);
@@ -89,6 +95,7 @@ export async function playClip(
     signal.removeEventListener('abort', stop);
     source.disconnect();
     filter.disconnect();
+    tone.disconnect();
     volume.disconnect();
     analyser.disconnect();
     onLevel(0);

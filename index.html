@@ -41,13 +41,13 @@
         <fieldset class="pets">
           <legend>Pick your pet</legend>
           <label class="pet cat-choice">
-            <input type="radio" name="pet" value="cat" checked>
+            <input type="radio" name="pet" value="cat" autocomplete="off" checked>
             <img src="./src/cat.webp" alt="">
             <span><strong>Mochi</strong><small>Squeaky cat</small></span>
             <span class="selected-mark" aria-hidden="true">✓</span>
           </label>
           <label class="pet dog-choice">
-            <input type="radio" name="pet" value="dog">
+            <input type="radio" name="pet" value="dog" autocomplete="off">
             <img src="./src/dog.webp" alt="">
             <span><strong>Biscuit</strong><small>Goofy dog</small></span>
             <span class="selected-mark" aria-hidden="true">✓</span>
@@ -61,6 +61,30 @@
           </button>
           <button class="replay" id="replay" disabled><span aria-hidden="true">↻</span> Replay</button>
         </div>
+        <details class="voice-panel">
+          <summary>Customize voice</summary>
+          <fieldset class="voice-settings">
+            <legend id="voice-title">Mochi’s voice</legend>
+            <div class="voice-label">
+              <label for="voice-rate">Pitch &amp; speed</label>
+              <span id="voice-rate-value" aria-hidden="true"></span>
+            </div>
+            <input type="range" id="voice-rate" autocomplete="off" aria-describedby="voice-rate-range">
+            <div class="voice-range" id="voice-rate-range"><span>Lower &amp; slower</span><span>Higher &amp; faster</span></div>
+
+            <div class="voice-label">
+              <label for="voice-tone">Tone</label>
+              <span id="voice-tone-value" aria-hidden="true"></span>
+            </div>
+            <input type="range" id="voice-tone" autocomplete="off" aria-describedby="voice-tone-range">
+            <div class="voice-range" id="voice-tone-range"><span>Muffled</span><span>Bright</span></div>
+
+            <div class="voice-actions">
+              <button id="reset-voice" type="button">Reset voice</button>
+              <span id="voice-save-status" role="status"></span>
+            </div>
+          </fieldset>
+        </details>
         <p class="privacy">Your voice stays on this device.</p>
       </main>
     </div>
@@ -69,7 +93,7 @@
       <form method="dialog">
         <button class="close-about" aria-label="Close About">×</button>
         <h2 id="about-title">About Echo Pets</h2>
-        <p>Echo Pets changes the pitch and speed of your recording in your browser. It keeps your last clip until you reload or close the page.</p>
+        <p>Echo Pets changes the sound of your recording in your browser. Voice settings are saved on this device. Your last clip stays in memory until you reload or close the page.</p>
         <dl>
           <dt>Version</dt><dd id="version"></dd>
           <dt>Last updated</dt><dd><time id="updated"></time></dd>
