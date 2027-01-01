@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f5ed">
+    <meta name="description" content="Talk to a kitten or puppy and hear your words in a funny voice.">
+    <title>Echo Pets</title>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="wordmark" href="./"><span aria-hidden="true">✿</span> Echo Pets</a>
+        <button class="about-button">About</button>
+      </header>
+
+      <main class="game" data-pet="cat" data-phase="ready">
+        <div class="game-copy">
+          <h1>Say it silly<span>.</span></h1>
+          <p>Pick a pet. Say something.<br class="small-break"> Hear it back in a funny voice.</p>
+        </div>
+
+        <section class="stage" aria-label="Pet playground">
+          <div class="stage-art" aria-hidden="true">
+            <span class="sparkle sparkle-left">✦</span>
+            <span class="sparkle sparkle-right">✧</span>
+            <div class="portrait">
+              <img class="cat-image" src="./src/cat.webp" alt="">
+              <img class="dog-image" src="./src/dog.webp" alt="">
+              <span class="mouth"></span>
+            </div>
+            <span class="sparkle sparkle-bottom">✦</span>
+          </div>
+          <div class="speech" role="status" aria-atomic="true">
+            <span class="speech-dot" aria-hidden="true"></span>
+            <span id="status">Say hello to Mochi!</span>
+          </div>
+          <div class="timer" aria-hidden="true"></div>
+        </section>
+
+        <fieldset class="pets">
+          <legend>Pick your pet</legend>
+          <label class="pet cat-choice">
+            <input type="radio" name="pet" value="cat" checked>
+            <img src="./src/cat.webp" alt="">
+            <span><strong>Mochi</strong><small>Squeaky cat</small></span>
+            <span class="selected-mark" aria-hidden="true">✓</span>
+          </label>
+          <label class="pet dog-choice">
+            <input type="radio" name="pet" value="dog">
+            <img src="./src/dog.webp" alt="">
+            <span><strong>Biscuit</strong><small>Goofy dog</small></span>
+            <span class="selected-mark" aria-hidden="true">✓</span>
+          </label>
+        </fieldset>
+
+        <div class="controls">
+          <button class="talk" id="talk">
+            <span class="mic" aria-hidden="true"></span>
+            <span id="talk-label">Talk to Mochi</span>
+          </button>
+          <button class="replay" id="replay" disabled><span aria-hidden="true">↻</span> Replay</button>
+        </div>
+        <p class="privacy">Your voice stays on this device.</p>
+      </main>
+    </div>
+
+    <dialog id="about" aria-labelledby="about-title">
+      <form method="dialog">
+        <button class="close-about" aria-label="Close About">×</button>
+        <h2 id="about-title">About Echo Pets</h2>
+        <p>Echo Pets changes the pitch and speed of your recording in your browser. It keeps your last clip until you reload or close the page.</p>
+        <dl>
+          <dt>Version</dt><dd id="version"></dd>
+          <dt>Last updated</dt><dd><time id="updated"></time></dd>
+        </dl>
+        <a href="https://github.com/Red-Eyed/echo-pets">View source on GitHub</a>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
