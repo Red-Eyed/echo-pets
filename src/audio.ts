@@ -1,7 +1,9 @@
+import stretchModuleUrl from 'signalsmith-stretch?url';
+
 export const recordingLimitMs = 10_000;
 
 export type Voice = {
-  rate: number;
+  pitchRatio: number;
   shelf: BiquadFilterType;
   frequency: number;
   gain: number;
@@ -43,6 +45,34 @@ export function recordClip(stream: MediaStream, onLimit: () => void): Recording 
   };
 }
 
+async function shiftPitch(clip: AudioBuffer, pitchRatio: number, signal: AbortSignal): Promise<AudioBuffer> {
+  if (pitchRatio === 1) return clip;
+
+  const { default: createStretch } = await import(/* @vite-ignore */ stretchModuleUrl) as typeof import('signalsmith-stretch');
+  signal.throwIfAborted();
+  createStretch.moduleUrl = stretchModuleUrl;
+
+  // The worklet compensates for its own latency. Render exactly the original frame count.
+  const offline = new OfflineAudioContext(clip.numberOfChannels, clip.length, clip.sampleRate);
+  const stretch = await createStretch(offline, {
+    numberOfInputs: 0,
+    numberOfOutputs: 1,
+    outputChannelCount: [clip.numberOfChannels],
+  });
+  try {
+    signal.throwIfAborted();
+    const samples = Array.from({ length: clip.numberOfChannels }, (_, channel) => clip.getChannelData(channel).slice());
+    await stretch.addBuffers(samples, samples.map((channel) => channel.buffer));
+    await stretch.start({ input: 0, output: 0, rate: 1, semitones: 12 * Math.log2(pitchRatio) });
+    signal.throwIfAborted();
+    stretch.connect(offline.destination);
+    return await offline.startRendering();
+  } finally {
+    stretch.disconnect();
+    stretch.port.close();
+  }
+}
+
 export async function playClip(
   context: AudioContext,
   clip: AudioBuffer,
@@ -52,10 +82,11 @@ export async function playClip(
 ): Promise<void> {
   await context.resume();
   if (signal.aborted) return;
+  const pitchedClip = await shiftPitch(clip, voice.pitchRatio, signal);
+  if (signal.aborted) return;
 
   const source = context.createBufferSource();
-  source.buffer = clip;
-  source.playbackRate.value = voice.rate;
+  source.buffer = pitchedClip;
 
   const filter = context.createBiquadFilter();
   filter.type = voice.shelf;

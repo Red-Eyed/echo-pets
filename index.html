@@ -66,11 +66,11 @@
           <fieldset class="voice-settings">
             <legend id="voice-title">Mochi’s voice</legend>
             <div class="voice-label">
-              <label for="voice-rate">Pitch &amp; speed</label>
-              <span id="voice-rate-value" aria-hidden="true"></span>
+              <label for="voice-pitch">Pitch</label>
+              <span id="voice-pitch-value" aria-hidden="true"></span>
             </div>
-            <input type="range" id="voice-rate" autocomplete="off" aria-describedby="voice-rate-range">
-            <div class="voice-range" id="voice-rate-range"><span>Lower &amp; slower</span><span>Higher &amp; faster</span></div>
+            <input type="range" id="voice-pitch" autocomplete="off" aria-describedby="voice-pitch-range">
+            <div class="voice-range" id="voice-pitch-range"><span>Lower</span><span>Higher</span></div>
 
             <div class="voice-label">
               <label for="voice-tone">Tone</label>
@@ -93,12 +93,13 @@
       <form method="dialog">
         <button class="close-about" aria-label="Close About">×</button>
         <h2 id="about-title">About Echo Pets</h2>
-        <p>Echo Pets changes the sound of your recording in your browser. Voice settings are saved on this device. Your last clip stays in memory until you reload or close the page.</p>
+        <p>Echo Pets changes your voice while keeping the recording the same length. Voice settings are saved in your browser. Your last clip stays in memory until you reload or close the page.</p>
         <dl>
           <dt>Version</dt><dd id="version"></dd>
           <dt>Last updated</dt><dd><time id="updated"></time></dd>
         </dl>
         <a href="https://github.com/Red-Eyed/echo-pets">View source on GitHub</a>
+        <p><a href="./third-party/signalsmith-stretch.txt">Pitch shifter license</a></p>
       </form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

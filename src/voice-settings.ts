@@ -1,12 +1,12 @@
 export type Pet = 'cat' | 'dog';
 
 export type VoiceSettings = {
-  ratePercent: number;
+  pitchPercent: number;
   toneDb: number;
 };
 
 export const voiceLimits = {
-  ratePercent: { min: 55, max: 180 },
+  pitchPercent: { min: 55, max: 180 },
   toneDb: { min: -12, max: 12 },
 };
 
@@ -23,9 +23,12 @@ export function loadVoiceSettings(pet: Pet): VoiceSettings | undefined {
     const saved = localStorage.getItem(storageKey(pet));
     if (saved === null) return;
     const data: unknown = JSON.parse(saved);
-    if (!data || typeof data !== 'object' || !('ratePercent' in data) || !('toneDb' in data)) return;
-    if (isSetting(data.ratePercent, voiceLimits.ratePercent) && isSetting(data.toneDb, voiceLimits.toneDb)) {
-      return { ratePercent: data.ratePercent, toneDb: data.toneDb };
+    if (!data || typeof data !== 'object') return;
+    const { pitchPercent, ratePercent, toneDb } = data as Record<string, unknown>;
+    // Earlier versions saved this pitch ratio as part of their playback speed.
+    const pitch = pitchPercent ?? ratePercent;
+    if (isSetting(pitch, voiceLimits.pitchPercent) && isSetting(toneDb, voiceLimits.toneDb)) {
+      return { pitchPercent: pitch, toneDb };
     }
   } catch {
     // The built-in voice is available when storage is blocked or the saved value is unreadable.

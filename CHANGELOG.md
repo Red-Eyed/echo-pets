@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+### Bug Fixes
+
+- Change the pitch of a pet's voice while preserving the recording's duration. Previously saved settings retain their pitch adjustment.
+
 ## 1.1.0
 
 ### New Features
