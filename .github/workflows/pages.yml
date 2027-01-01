@@ -24,6 +24,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - uses: actions/configure-pages@v6
+      - name: Stamp the Pages update banner
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > dist/pages-revision.txt
+          site_path="/${GITHUB_REPOSITORY#*/}"
+          export PAGES_REFRESH_TAG="<script defer src=\"/assets/pages-refresh.js\" data-revision=\"$GITHUB_SHA\" data-revision-url=\"$site_path/pages-revision.txt\"></script>"
+          find dist -type f -name '*.html' -exec perl -pi -e 's{</head>}{$ENV{PAGES_REFRESH_TAG}</head>}i' {} +
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
